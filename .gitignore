@@ -50,6 +50,8 @@ vivado.hw/
 vivado.ip_user_files/
 vivado.runs/
 vivado.sim/
+*.gen/
+*.ip_user_files/
 
 ###### for Xilinx Vivado|ISE
 .Xil/
