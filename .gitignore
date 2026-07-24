@@ -74,5 +74,8 @@ xvlog.*
 ## checkpoint files
 *.dcp
 
+## Claude session notes
+.claude/
+
 
 
