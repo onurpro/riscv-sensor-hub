@@ -2,7 +2,10 @@
 module top (
     input  clk,
     input  resetn,
-    output trap_led
+    output trap_led,
+
+    input  [15:0] sw,
+    output [15:1] led
 );
 
     // ---- Internal nets: glue between submodules ----
@@ -17,10 +20,20 @@ module top (
     wire [31:0] mem_wdata;
     wire [3:0]  mem_wstrb;
     wire [31:0] mem_rdata;
-    
+
 
     wire        trap;
     assign trap_led = trap;
+
+    // mem_bus <-> BRAM bridge
+    wire        bram_valid;
+    wire [31:0] bram_rdata;
+    wire        bram_ready;
+
+    // mem_bus <-> GPIO
+    wire        gpio_valid;
+    wire [31:0] gpio_rdata;
+    wire        gpio_ready;
 
     // bridge <-> BRAM
     wire        ena;
@@ -46,18 +59,34 @@ module top (
         .trap       (trap)
     );
 
+    // ---- Bus ----
+    mem_bus bus (
+        .mem_valid  (mem_valid),
+        .mem_addr   (mem_addr),
+        .mem_rdata  (mem_rdata),
+        .mem_ready  (mem_ready),
+
+        .bram_valid (bram_valid),
+        .bram_rdata (bram_rdata),
+        .bram_ready (bram_ready),
+
+        .gpio_valid (gpio_valid),
+        .gpio_rdata (gpio_rdata),
+        .gpio_ready (gpio_ready)
+    );
+
     // ---- Bridge ----
     cpu_bram_bridge bridge (
         .clock      (clk),
-        
-        .mem_valid  (mem_valid),
+
+        .mem_valid  (bram_valid),
         .mem_instr  (mem_instr),
         .mem_addr   (mem_addr),
         .mem_wdata  (mem_wdata),
         .mem_wstrb  (mem_wstrb),
-        
-        .mem_rdata  (mem_rdata),
-        .mem_ready  (mem_ready),
+
+        .mem_rdata  (bram_rdata),
+        .mem_ready  (bram_ready),
 
         .douta      (douta),
         .addra      (addra),
@@ -74,6 +103,21 @@ module top (
         .addra (addra),
         .dina  (dina),
         .douta (douta)
+    );
+
+    // ---- GPIO ----
+    gpio gpio (
+        .clock      (clk),
+
+        .mem_valid  (gpio_valid),
+        .mem_addr   (mem_addr),
+        .mem_wdata  (mem_wdata),
+        .mem_wstrb  (mem_wstrb),
+        .mem_rdata  (gpio_rdata),
+        .mem_ready  (gpio_ready),
+
+        .sw         (sw),
+        .led        (led)
     );
 
 endmodule
