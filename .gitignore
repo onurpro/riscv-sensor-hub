@@ -38,6 +38,7 @@
 unisims
 
 ## C-files
+*.o
 *.elf
 *.a
 *.sa
