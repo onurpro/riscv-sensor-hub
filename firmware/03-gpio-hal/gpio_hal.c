@@ -1,0 +1,12 @@
+#include "gpio_hal.h"
+
+#define LED_REG (*(volatile unsigned int *)0x10000000)
+#define SW_REG  (*(volatile unsigned int *)0x10000004)
+
+void gpio_write_leds(unsigned int value) {
+    LED_REG = value;
+}
+
+unsigned int gpio_read_switches(void) {
+    return SW_REG;
+}
