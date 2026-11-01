@@ -2,10 +2,19 @@
 module top (
     input  clk,
     input  resetn,
-    output trap_led,
+    output led16_r,
+    output led16_g,
+    output led16_b,
 
     input  [15:0] sw,
-    output [15:1] led
+    output [15:0] led,
+
+    output [6:0]  seg,
+    output        dp,
+    output [7:0]  an,
+
+    output        uart_txd,
+    input         uart_rxd
 );
 
     // ---- Internal nets: glue between submodules ----
@@ -23,7 +32,9 @@ module top (
 
 
     wire        trap;
-    assign trap_led = trap;
+    assign led16_r = trap;
+    assign led16_g = 1'b0;
+    assign led16_b = 1'b0;
 
     // mem_bus <-> BRAM bridge
     wire        bram_valid;
@@ -34,6 +45,11 @@ module top (
     wire        gpio_valid;
     wire [31:0] gpio_rdata;
     wire        gpio_ready;
+
+    // mem_bus <-> UART
+    wire        uart_valid;
+    wire [31:0] uart_rdata;
+    wire        uart_ready;
 
     // bridge <-> BRAM
     wire        ena;
@@ -72,7 +88,11 @@ module top (
 
         .gpio_valid (gpio_valid),
         .gpio_rdata (gpio_rdata),
-        .gpio_ready (gpio_ready)
+        .gpio_ready (gpio_ready),
+
+        .uart_valid (uart_valid),
+        .uart_rdata (uart_rdata),
+        .uart_ready (uart_ready)
     );
 
     // ---- Bridge ----
@@ -117,7 +137,26 @@ module top (
         .mem_ready  (gpio_ready),
 
         .sw         (sw),
-        .led        (led)
+        .led        (led),
+
+        .seg        (seg),
+        .dp         (dp),
+        .an         (an)
+    );
+
+    // ---- UART ----
+    uart uart (
+        .clock      (clk),
+
+        .mem_valid  (uart_valid),
+        .mem_addr   (mem_addr),
+        .mem_wdata  (mem_wdata),
+        .mem_wstrb  (mem_wstrb),
+        .mem_rdata  (uart_rdata),
+        .mem_ready  (uart_ready),
+
+        .txd        (uart_txd),
+        .rxd        (uart_rxd)
     );
 
 endmodule

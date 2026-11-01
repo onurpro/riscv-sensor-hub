@@ -6,6 +6,7 @@
 // Address map (byte addresses):
 //   0x0000_0000 - 0x0FFF_FFFF : BRAM
 //   0x1000_0000 - 0x1FFF_FFFF : GPIO
+//   0x2000_0000 - 0x2FFF_FFFF : UART
 //
 // PicoRV32 holds mem_addr/mem_wstrb/mem_wdata stable for the whole
 // transaction until it sees mem_ready, so the decode can be purely
@@ -25,16 +26,27 @@ module mem_bus(
     // GPIO side
     output        gpio_valid,
     input  [31:0] gpio_rdata,
-    input         gpio_ready
+    input         gpio_ready,
+
+    // UART side
+    output        uart_valid,
+    input  [31:0] uart_rdata,
+    input         uart_ready
     );
 
     wire bram_sel = (mem_addr[31:28] == 4'h0);
     wire gpio_sel = (mem_addr[31:28] == 4'h1);
+    wire uart_sel = (mem_addr[31:28] == 4'h2);
 
     assign bram_valid = mem_valid && bram_sel;
     assign gpio_valid = mem_valid && gpio_sel;
+    assign uart_valid = mem_valid && uart_sel;
 
-    assign mem_rdata = gpio_sel ? gpio_rdata : bram_rdata;
-    assign mem_ready = gpio_sel ? gpio_ready : bram_ready;
+    assign mem_rdata = gpio_sel ? gpio_rdata :
+                        uart_sel ? uart_rdata :
+                                   bram_rdata;
+    assign mem_ready = gpio_sel ? gpio_ready :
+                        uart_sel ? uart_ready :
+                                   bram_ready;
 
 endmodule
