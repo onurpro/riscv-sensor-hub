@@ -45,6 +45,11 @@ unisims
 *.so
 *.lib
 
+## Python
+__pycache__/
+*.pyc
+.venv/
+
 ## dirs
 vivado.cache/
 vivado.hw/
