@@ -1,5 +1,5 @@
 MEMORY {
-    MEM (rwx) : ORIGIN = 0x00000000, LENGTH = 512
+    MEM (rwx) : ORIGIN = 0x00000000, LENGTH = 8k
 }
 SECTIONS {
     /* _start must sit at the reset address (PROGADDR_RESET = 0), whatever
