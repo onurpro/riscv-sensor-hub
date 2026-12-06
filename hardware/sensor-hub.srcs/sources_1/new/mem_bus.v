@@ -7,6 +7,7 @@
 //   0x0000_0000 - 0x0FFF_FFFF : BRAM
 //   0x1000_0000 - 0x1FFF_FFFF : GPIO
 //   0x2000_0000 - 0x2FFF_FFFF : UART
+//   0x3000_0000 - 0x3FFF_FFFF : TIMER
 //
 // PicoRV32 holds mem_addr/mem_wstrb/mem_wdata stable for the whole
 // transaction until it sees mem_ready, so the decode can be purely
@@ -31,22 +32,31 @@ module mem_bus(
     // UART side
     output        uart_valid,
     input  [31:0] uart_rdata,
-    input         uart_ready
+    input         uart_ready,
+
+    // TIMER side
+    output        timer_valid,
+    input  [31:0] timer_rdata,
+    input         timer_ready
     );
 
     wire bram_sel = (mem_addr[31:28] == 4'h0);
     wire gpio_sel = (mem_addr[31:28] == 4'h1);
     wire uart_sel = (mem_addr[31:28] == 4'h2);
+    wire timer_sel = (mem_addr[31:28] == 4'h3);
 
     assign bram_valid = mem_valid && bram_sel;
     assign gpio_valid = mem_valid && gpio_sel;
     assign uart_valid = mem_valid && uart_sel;
+    assign timer_valid = mem_valid && timer_sel;
 
     assign mem_rdata = gpio_sel ? gpio_rdata :
                         uart_sel ? uart_rdata :
+                        timer_sel ? timer_rdata :
                                    bram_rdata;
     assign mem_ready = gpio_sel ? gpio_ready :
                         uart_sel ? uart_ready :
+                        timer_sel ? timer_ready :
                                    bram_ready;
 
 endmodule

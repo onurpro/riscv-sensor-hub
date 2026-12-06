@@ -51,6 +51,11 @@ module top (
     wire [31:0] uart_rdata;
     wire        uart_ready;
 
+    // mem_bus <-> timer
+    wire        timer_valid;
+    wire [31:0] timer_rdata;
+    wire        timer_ready;
+
     // bridge <-> BRAM
     wire        ena;
     wire [3:0]  wea;
@@ -92,7 +97,11 @@ module top (
 
         .uart_valid (uart_valid),
         .uart_rdata (uart_rdata),
-        .uart_ready (uart_ready)
+        .uart_ready (uart_ready),
+
+        .timer_valid(timer_valid),
+        .timer_rdata(timer_rdata),
+        .timer_ready(timer_ready)
     );
 
     // ---- Bridge ----
@@ -157,6 +166,17 @@ module top (
 
         .txd        (uart_txd),
         .rxd        (uart_rxd)
+    );
+
+    // ---- Timer ----
+    timer timer (
+        .clock      (clk),
+        .resetn     (resetn),
+
+        .mem_valid  (timer_valid),
+        .mem_addr   (mem_addr),
+        .mem_rdata  (timer_rdata),
+        .mem_ready  (timer_ready)
     );
 
 endmodule
