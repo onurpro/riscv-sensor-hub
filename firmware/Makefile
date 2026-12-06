@@ -10,7 +10,7 @@ LD      = $(PREFIX)ld
 OBJCOPY = $(PREFIX)objcopy
 SIZE    = $(PREFIX)size
 
-CFLAGS  = -march=rv32i -mabi=ilp32 -Os -ffreestanding -nostdlib
+CFLAGS  = -march=rv32im -mabi=ilp32 -Os -ffreestanding -nostdlib
 LDFLAGS = -m elf32lriscv -T link.ld
 
 SRCS := $(wildcard *.c) $(wildcard *.S)

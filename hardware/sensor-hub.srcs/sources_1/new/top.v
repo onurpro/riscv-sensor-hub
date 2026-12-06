@@ -64,7 +64,10 @@ module top (
     wire [31:0] douta;
 
     // ---- PicoRV32 ----
-    picorv32 cpu (
+    picorv32 #(
+        .ENABLE_FAST_MUL    (1),
+        .ENABLE_DIV         (1)
+    ) cpu (
         .clk        (clk),
         .resetn     (resetn),
         
