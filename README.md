@@ -23,9 +23,6 @@ $ python software/04-hub/hub.py stream
 - **Custom peripherals in Verilog:** UART, SPI controller, I2C
   controller (open-drain, repeated start, clock stretching), a
   microsecond timer, GPIO and a 7-segment display driver.
-- **Verified before hardware:** the SPI and I2C controllers were tested
-  in simulation (Vivado xsim) against behavioural models of the real
-  sensors, including an I2C target that stretches the clock.
 - **Bare-metal firmware with a layered design:** a startup routine and
   linker script, register-level HALs, device drivers (ADXL362, ADT7420),
   then applications, all sharing one set of sources.
@@ -165,10 +162,10 @@ agent (Claude Code) as part of an engineering workflow.
 and ADXL362 register access, the bus and top-level integration, and
 the early peripherals and Vivado setup.
 * Written with the agent, reviewed by me: module skeletons and
-specs, the build system, the Python tools, and the simulation testbenches.
+specs, the build system, and the Python tools.
 * Workflow: for the parts I wanted to learn, the agent wrote a
 spec and skeleton, I implemented the logic, and it reviewed my
-changes and checked them in simulation before I tested on hardware.
+changes before I tested on hardware.
 
 Using the agent for supporting code let me spend my time on the parts
 I wanted to understand in depth: bus protocols, timing, and how the
