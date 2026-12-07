@@ -208,10 +208,10 @@ module top (
         .mem_rdata (spi_rdata),
         .mem_ready (spi_ready),
         
-        .sclk (ACL_SCLK),
-        .mosi (ACL_MOSI),
-        .miso (ACL_MISO),
-        .cs_n (ACL_CSN)
+        .sclk (acl_sclk),
+        .mosi (acl_mosi),
+        .miso (acl_miso),
+        .cs_n (acl_csn)
     );
 
 endmodule

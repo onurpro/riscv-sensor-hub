@@ -4,6 +4,7 @@
 #   make APP=print-test          build apps/print-test
 #   make APP=print-test clean    remove its build output
 #   make list                    list the apps
+#   make compdb                  write compile_commands.json for clangd
 #
 # Output goes to build/<app>/, and the .coe is also copied to
 # build/firmware.coe -- the one path the Vivado blk_mem IP points at.
@@ -27,9 +28,9 @@ OUT     := $(ROOT)build/$(APP)
 
 # -ffunction-sections + --gc-sections: every common/ HAL is compiled for
 # every app, but functions the app never calls are dropped at link time.
-CFLAGS  = -march=rv32im -mabi=ilp32 -Os -ffreestanding -nostdlib \
-          -ffunction-sections -fdata-sections \
-          -I$(APP_DIR) -I$(COMMON)
+BASE_CFLAGS = -march=rv32im -mabi=ilp32 -Os -ffreestanding -nostdlib \
+              -ffunction-sections -fdata-sections
+CFLAGS  = $(BASE_CFLAGS) -I$(APP_DIR) -I$(COMMON)
 LDSCRIPT := $(firstword $(wildcard $(APP_DIR)/link.ld) $(COMMON)/link.ld)
 LDFLAGS  = -m elf32lriscv -T $(LDSCRIPT) --gc-sections --no-warn-rwx-segments
 
@@ -45,7 +46,7 @@ HDRS := $(wildcard $(APP_DIR)/*.h $(COMMON)/*.h)
 vpath %.c $(APP_DIR) $(COMMON)
 vpath %.S $(APP_DIR) $(COMMON)
 
-.PHONY: all clean list check-app
+.PHONY: all clean list check-app compdb
 all: check-app $(ROOT)build/firmware.coe
 	@$(SIZE) $(OUT)/firmware.elf
 	@echo "build/firmware.coe <- $(APP)"
@@ -56,6 +57,9 @@ check-app:
 
 list:
 	@ls $(ROOT)apps
+
+compdb:
+	@python3 $(ROOT)compdb.py $(CC) $(BASE_CFLAGS)
 
 $(ROOT)build/firmware.coe: $(OUT)/firmware.coe
 	cp $< $@

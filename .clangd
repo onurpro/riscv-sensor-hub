@@ -1,2 +1,8 @@
+# compile_commands.json (firmware/, from `make compdb`) supplies the
+# include paths and -march flags. clangd's clang needs the 32-bit RISC-V
+# target spelled out: it would otherwise guess riscv64 from the
+# riscv64-elf-gcc name and reject -march=rv32im / -mabi=ilp32.
+CompileFlags:
+  Add: [--target=riscv32-unknown-elf]
 Diagnostics:
   Suppress: main-return-type

@@ -88,3 +88,4 @@ xvlog.*
 
 ## Firmware build output (make APP=<name>)
 firmware/build/
+firmware/compile_commands.json
