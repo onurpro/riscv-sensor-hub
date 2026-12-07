@@ -43,7 +43,12 @@ module mem_bus(
     // SPI side
     output          spi_valid,
     input   [31:0]  spi_rdata,        
-    input           spi_ready
+    input           spi_ready,
+    
+    // I2C side
+    output          i2c_valid,
+    input   [31:0]  i2c_rdata,
+    input           i2c_ready
     );
 
     wire bram_sel = (mem_addr[31:28] == 4'h0);
@@ -51,23 +56,27 @@ module mem_bus(
     wire uart_sel = (mem_addr[31:28] == 4'h2);
     wire timer_sel = (mem_addr[31:28] == 4'h3);
     wire spi_sel = (mem_addr[31:28] == 4'h4);
+    wire i2c_sel = (mem_addr[31:28] == 4'h5);
 
     assign bram_valid = mem_valid && bram_sel;
     assign gpio_valid = mem_valid && gpio_sel;
     assign uart_valid = mem_valid && uart_sel;
     assign timer_valid = mem_valid && timer_sel;
     assign spi_valid = mem_valid && spi_sel;
+    assign i2c_valid = mem_valid && i2c_sel;
 
     assign mem_rdata = gpio_sel ? gpio_rdata :
                         uart_sel ? uart_rdata :
                         timer_sel ? timer_rdata :
                         spi_sel ? spi_rdata :
+                        i2c_sel ? i2c_rdata :
                                    bram_rdata;
                                    
     assign mem_ready = gpio_sel ? gpio_ready :
                         uart_sel ? uart_ready :
                         timer_sel ? timer_ready :
                         spi_sel ? spi_ready :
+                        i2c_sel ? i2c_ready :
                                    bram_ready;
 
 endmodule

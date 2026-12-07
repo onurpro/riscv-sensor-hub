@@ -19,7 +19,10 @@ module top (
     output acl_sclk,
     output acl_mosi,
     input acl_miso,
-    output acl_csn
+    output acl_csn,
+    
+    inout tmp_scl,
+    inout tmp_sda
 );
 
     // ---- Internal nets: glue between submodules ----
@@ -65,6 +68,11 @@ module top (
     wire        spi_valid;
     wire [31:0] spi_rdata;
     wire        spi_ready;
+    
+    // mem_bus <-> i2c
+    wire        i2c_valid;
+    wire [31:0] i2c_rdata;
+    wire        i2c_ready;
 
     // bridge <-> BRAM
     wire        ena;
@@ -118,7 +126,11 @@ module top (
         
         .spi_valid (spi_valid),
         .spi_rdata (spi_rdata),
-        .spi_ready (spi_ready)
+        .spi_ready  (spi_ready),
+
+        .i2c_valid  (i2c_valid),
+        .i2c_rdata  (i2c_rdata),
+        .i2c_ready  (i2c_ready)
     );
 
     // ---- Bridge ----
@@ -212,6 +224,21 @@ module top (
         .mosi (acl_mosi),
         .miso (acl_miso),
         .cs_n (acl_csn)
+    );
+    
+    i2c i2c (
+        .clock (clk),
+        .resetn (resetn),
+        
+        .mem_valid (i2c_valid),
+        .mem_addr (mem_addr),
+        .mem_wdata (mem_wdata),
+        .mem_wstrb (mem_wstrb),
+        .mem_rdata (i2c_rdata),
+        .mem_ready (i2c_ready),
+        
+        .scl (tmp_scl),
+        .sda (tmp_sda)
     );
 
 endmodule
