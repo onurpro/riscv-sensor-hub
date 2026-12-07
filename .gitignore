@@ -85,3 +85,6 @@ xvlog.*
 
 
 
+
+## Firmware build output (make APP=<name>)
+firmware/build/

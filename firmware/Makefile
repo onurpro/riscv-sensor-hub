@@ -1,39 +1,82 @@
-# Shared build for every firmware/NN-name directory. Run from inside one:
-#   cd 04-sseg-hal && make -f ../Makefile
-#   cd 04-sseg-hal && make -f ../Makefile clean
-# Builds the .c/.S files and link.ld in the current directory into
-# firmware.elf, firmware.bin and firmware.coe.
+# Shared firmware build. Each app in apps/<name>/ holds only its own
+# sources (usually just main.c); everything in common/ is linked in too.
+#
+#   make APP=print-test          build apps/print-test
+#   make APP=print-test clean    remove its build output
+#   make list                    list the apps
+#
+# Output goes to build/<app>/, and the .coe is also copied to
+# build/firmware.coe -- the one path the Vivado blk_mem IP points at.
+# Switching apps: make APP=<name>, then regenerate blk_mem in Vivado.
+#
+# An app can override a common file by having its own copy (e.g. its
+# own link.ld or gpio_hal.c): local files win over common/ ones.
 
-PREFIX ?= riscv64-elf-
+APP ?=
+
+PREFIX  ?= riscv64-elf-
 CC      = $(PREFIX)gcc
 LD      = $(PREFIX)ld
 OBJCOPY = $(PREFIX)objcopy
 SIZE    = $(PREFIX)size
 
-CFLAGS  = -march=rv32im -mabi=ilp32 -Os -ffreestanding -nostdlib
-LDFLAGS = -m elf32lriscv -T link.ld
+ROOT    := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+COMMON  := $(ROOT)common
+APP_DIR := $(ROOT)apps/$(APP)
+OUT     := $(ROOT)build/$(APP)
 
-SRCS := $(wildcard *.c) $(wildcard *.S)
-OBJS := $(addsuffix .o,$(basename $(SRCS)))
+# -ffunction-sections + --gc-sections: every common/ HAL is compiled for
+# every app, but functions the app never calls are dropped at link time.
+CFLAGS  = -march=rv32im -mabi=ilp32 -Os -ffreestanding -nostdlib \
+          -ffunction-sections -fdata-sections \
+          -I$(APP_DIR) -I$(COMMON)
+LDSCRIPT := $(firstword $(wildcard $(APP_DIR)/link.ld) $(COMMON)/link.ld)
+LDFLAGS  = -m elf32lriscv -T $(LDSCRIPT) --gc-sections --no-warn-rwx-segments
 
-.PHONY: all clean
-all: firmware.coe
-	@$(SIZE) firmware.elf
+# App sources, plus common sources the app doesn't override by name.
+APP_SRCS    := $(wildcard $(APP_DIR)/*.c $(APP_DIR)/*.S)
+APP_NAMES   := $(notdir $(APP_SRCS))
+COMMON_SRCS := $(filter-out $(addprefix $(COMMON)/,$(APP_NAMES)), \
+                            $(wildcard $(COMMON)/*.c $(COMMON)/*.S))
+SRCS := $(APP_SRCS) $(COMMON_SRCS)
+OBJS := $(addprefix $(OUT)/,$(addsuffix .o,$(basename $(notdir $(SRCS)))))
+HDRS := $(wildcard $(APP_DIR)/*.h $(COMMON)/*.h)
 
-firmware.coe: firmware.bin
-	python3 $(dir $(lastword $(MAKEFILE_LIST)))bin2coe.py $< > $@
+vpath %.c $(APP_DIR) $(COMMON)
+vpath %.S $(APP_DIR) $(COMMON)
 
-firmware.bin: firmware.elf
+.PHONY: all clean list check-app
+all: check-app $(ROOT)build/firmware.coe
+	@$(SIZE) $(OUT)/firmware.elf
+	@echo "build/firmware.coe <- $(APP)"
+
+check-app:
+	@if [ -z "$(APP)" ]; then echo "Usage: make APP=<name>   (make list to see apps)"; exit 1; fi
+	@if [ ! -d "$(APP_DIR)" ]; then echo "No such app: apps/$(APP)"; exit 1; fi
+
+list:
+	@ls $(ROOT)apps
+
+$(ROOT)build/firmware.coe: $(OUT)/firmware.coe
+	cp $< $@
+
+$(OUT)/firmware.coe: $(OUT)/firmware.bin
+	python3 $(ROOT)bin2coe.py $< > $@
+
+$(OUT)/firmware.bin: $(OUT)/firmware.elf
 	$(OBJCOPY) -O binary $< $@
 
-firmware.elf: $(OBJS) link.ld
+$(OUT)/firmware.elf: $(OBJS) $(LDSCRIPT)
 	$(LD) $(LDFLAGS) -o $@ $(OBJS)
 
-%.o: %.c $(wildcard *.h)
+$(OUT)/%.o: %.c $(HDRS) | $(OUT)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-%.o: %.S
+$(OUT)/%.o: %.S | $(OUT)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-clean:
-	rm -f *.o firmware.elf firmware.bin firmware.coe
+$(OUT):
+	mkdir -p $@
+
+clean: check-app
+	rm -rf $(OUT)
