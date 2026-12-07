@@ -153,3 +153,23 @@ Planned:
 - Interrupts (PicoRV32 IRQs) for UART receive and a periodic timer tick
 - Sampling paced by the accelerometer's data-ready interrupt
 - Live plotting on the host
+
+## How this was built
+
+I used this project to learn the fundamentals of digital design and
+embedded systems, and also to learn how to work with an AI coding
+agent (Claude Code) as part of an engineering workflow.
+
+* Written by me: the transfer logic of the SPI and I2C controllers
+(clock edges, open-drain signalling, acknowledge bits), the SPI HAL
+and ADXL362 register access, the bus and top-level integration, and
+the early peripherals and Vivado setup.
+* Written with the agent, reviewed by me: module skeletons and
+specs, the build system, the Python tools, and the simulation testbenches.
+* Workflow: for the parts I wanted to learn, the agent wrote a
+spec and skeleton, I implemented the logic, and it reviewed my
+changes and checked them in simulation before I tested on hardware.
+
+Using the agent for supporting code let me spend my time on the parts
+I wanted to understand in depth: bus protocols, timing, and how the
+CPU actually starts running code.
