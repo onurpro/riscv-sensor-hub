@@ -14,7 +14,12 @@ module top (
     output [7:0]  an,
 
     output        uart_txd,
-    input         uart_rxd
+    input         uart_rxd,
+    
+    output acl_sclk,
+    output acl_mosi,
+    input acl_miso,
+    output acl_csn
 );
 
     // ---- Internal nets: glue between submodules ----
@@ -55,6 +60,11 @@ module top (
     wire        timer_valid;
     wire [31:0] timer_rdata;
     wire        timer_ready;
+    
+    // mem_bus <-> spi
+    wire        spi_valid;
+    wire [31:0] spi_rdata;
+    wire        spi_ready;
 
     // bridge <-> BRAM
     wire        ena;
@@ -104,7 +114,11 @@ module top (
 
         .timer_valid(timer_valid),
         .timer_rdata(timer_rdata),
-        .timer_ready(timer_ready)
+        .timer_ready(timer_ready),
+        
+        .spi_valid (spi_valid),
+        .spi_rdata (spi_rdata),
+        .spi_ready (spi_ready)
     );
 
     // ---- Bridge ----
@@ -180,6 +194,24 @@ module top (
         .mem_addr   (mem_addr),
         .mem_rdata  (timer_rdata),
         .mem_ready  (timer_ready)
+    );
+    
+    // ---- SPI ----
+    spi spi (
+        .clock (clk),
+        .resetn (resetn),
+        
+        .mem_valid (spi_valid),
+        .mem_addr  (mem_addr),
+        .mem_wdata (mem_wdata),
+        .mem_wstrb (mem_wstrb),
+        .mem_rdata (spi_rdata),
+        .mem_ready (spi_ready),
+        
+        .sclk (ACL_SCLK),
+        .mosi (ACL_MOSI),
+        .miso (ACL_MISO),
+        .cs_n (ACL_CSN)
     );
 
 endmodule
