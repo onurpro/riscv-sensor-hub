@@ -40,3 +40,23 @@ void print_dec(int value) {
         print_udec((unsigned int)value);
     }
 }
+
+void print_fixed(int value, int decimals) {
+    // Work on the magnitude in unsigned, as print_dec does, so that
+    // INT_MIN doesn't overflow when negated.
+    unsigned int mag = value < 0 ? 0u - (unsigned int)value : (unsigned int)value;
+    unsigned int scale = 1;
+    for (int i = 0; i < decimals; i++) scale *= 10;
+
+    if (value < 0) uart_putc('-');
+    print_udec(mag / scale);              // whole part ("-0.05": prints 0)
+    if (decimals == 0) return;
+    uart_putc('.');
+
+    // Fractional part, zero-padded to `decimals` digits: 5 -> "05".
+    unsigned int frac = mag % scale;
+    for (unsigned int p = scale / 10; p > 0; p /= 10) {
+        uart_putc('0' + frac / p);
+        frac %= p;
+    }
+}

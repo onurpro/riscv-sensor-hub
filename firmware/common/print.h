@@ -3,9 +3,8 @@
 
 // Text formatting over UART, built on uart_putc(). Nothing here touches
 // hardware directly. None of these append a newline; print '\n' yourself.
-//
-// No function here divides: RV32I has no DIV instruction and this build
-// does not link libgcc, so decimal conversion subtracts powers of ten.
+// Decimal conversion uses / and %, so this needs the M extension
+// (-march=rv32im, ENABLE_DIV in the CPU).
 
 void print_char(char c);
 void print_str(const char *s);
@@ -17,5 +16,9 @@ void print_hex32(unsigned int value);   // 8 digits
 // Decimal, no padding.
 void print_udec(unsigned int value);    // 0 .. 4294967295
 void print_dec(int value);              // -2147483648 .. 2147483647
+
+// Fixed point: value / 10^decimals, e.g. (2506, 2) -> "25.06",
+// (-5, 2) -> "-0.05", (7, 0) -> "7". decimals 0..9.
+void print_fixed(int value, int decimals);
 
 #endif

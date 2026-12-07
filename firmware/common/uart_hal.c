@@ -16,3 +16,7 @@ char uart_getc(void) {
     while (!(UART_STATUS & UART_STATUS_RX_VALID));
     return (char)UART_RX;
 }
+
+int uart_rx_ready(void) {
+    return (UART_STATUS & UART_STATUS_RX_VALID) != 0;
+}
